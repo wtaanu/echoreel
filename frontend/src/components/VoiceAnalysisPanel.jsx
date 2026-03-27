@@ -17,14 +17,14 @@ const TONE_COLOR = {
   calm: 'text-sky-400 bg-sky-400/10',
   expressive: 'text-brand-400 bg-brand-400/10',
   dynamic: 'text-accent-400 bg-accent-400/10',
-  unknown: 'text-white/40 bg-white/5',
+  unknown: 'text-gray-400 bg-gray-100',
 }
 
 function StatPill({ label, value, colorClass }) {
   return (
     <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold ${colorClass}`}>
       <span className="capitalize">{value?.replace(/_/g, ' ')}</span>
-      <span className="text-white/40 font-normal text-xs">{label}</span>
+      <span className="text-gray-400 font-normal text-xs">{label}</span>
     </div>
   )
 }
@@ -33,7 +33,7 @@ function MetricBar({ label, value, max, unit = '', color = 'bg-brand-500' }) {
   const pct = Math.min(100, (value / max) * 100)
   return (
     <div className="space-y-1">
-      <div className="flex justify-between text-xs text-white/60">
+      <div className="flex justify-between text-xs text-gray-500">
         <span>{label}</span>
         <span className="font-mono">{typeof value === 'number' ? value.toFixed(2) : value}{unit}</span>
       </div>
@@ -88,7 +88,7 @@ export default function VoiceAnalysisPanel({ onAnalysis }) {
         </div>
         <div>
           <h2 className="section-title mb-0">Voice Analyzer</h2>
-          <p className="text-xs text-white/40">Detect tone, energy, rhythm & pitch</p>
+          <p className="text-xs text-gray-400">Detect tone, energy, rhythm & pitch</p>
         </div>
         {analysis && (
           <div className="ml-auto">
@@ -99,7 +99,7 @@ export default function VoiceAnalysisPanel({ onAnalysis }) {
 
       {/* Upload */}
       <UploadZone type="audio" onFiles={setFile} files={file} />
-      <p className="text-xs text-white/30 text-center -mt-2">
+      <p className="text-xs text-gray-400 text-center -mt-2">
         Also accepts video files — audio is extracted automatically
       </p>
 
@@ -111,7 +111,7 @@ export default function VoiceAnalysisPanel({ onAnalysis }) {
       >
         {loading ? (
           <>
-            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            <div className="w-4 h-4 border-2 border-gray-300 border-t-brand-500 rounded-full animate-spin" />
             Analyzing… {progress > 0 && `${progress}%`}
           </>
         ) : (
@@ -124,14 +124,14 @@ export default function VoiceAnalysisPanel({ onAnalysis }) {
 
       {/* Results */}
       {analysis && (
-        <div className="space-y-4 border-t border-white/10 pt-4">
+        <div className="space-y-4 border-t border-gray-200 pt-4">
 
           {/* Style Summary */}
           <div className="glass-light rounded-xl p-4 flex items-start gap-3">
             <Lightbulb className="w-5 h-5 text-yellow-400 mt-0.5 shrink-0" />
             <div>
               <p className="text-sm font-medium text-white">{analysis.style_summary}</p>
-              <p className="text-xs text-white/40 mt-1">
+              <p className="text-xs text-gray-400 mt-1">
                 Caption style: <span className="text-brand-300">{analysis.recommended_caption_style?.replace(/_/g, ' ')}</span>
                 {' · '}
                 Avatar tone: <span className="text-accent-300">{analysis.recommended_avatar_tone}</span>
@@ -173,14 +173,14 @@ export default function VoiceAnalysisPanel({ onAnalysis }) {
           {/* Core Metrics */}
           <div className="grid grid-cols-2 gap-3">
             <div className="glass-light rounded-xl p-3 space-y-1">
-              <div className="flex items-center gap-2 text-xs text-white/50 mb-2">
+              <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
                 <Zap className="w-3.5 h-3.5 text-yellow-400" />
                 Energy
               </div>
               <MetricBar label="RMS Energy" value={analysis.energy.mean_rms * 100} max={15} unit="%" color="bg-yellow-500" />
             </div>
             <div className="glass-light rounded-xl p-3 space-y-1">
-              <div className="flex items-center gap-2 text-xs text-white/50 mb-2">
+              <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
                 <Music className="w-3.5 h-3.5 text-brand-400" />
                 Pitch
               </div>
@@ -191,7 +191,7 @@ export default function VoiceAnalysisPanel({ onAnalysis }) {
           {/* Expandable detail */}
           <button
             onClick={() => setExpanded(!expanded)}
-            className="flex items-center gap-2 text-xs text-white/40 hover:text-white/70 transition-colors"
+            className="flex items-center gap-2 text-xs text-gray-400 hover:text-gray-600 transition-colors"
           >
             {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             {expanded ? 'Hide' : 'Show'} detailed metrics
@@ -209,8 +209,8 @@ export default function VoiceAnalysisPanel({ onAnalysis }) {
                   { label: 'Beat Regularity', value: `${(analysis.rhythm.beat_regularity * 100).toFixed(1)}%` },
                 ].map((m) => (
                   <div key={m.label} className="glass-light rounded-lg p-2">
-                    <p className="text-white/40">{m.label}</p>
-                    <p className="font-mono text-white/80 font-medium">{m.value}</p>
+                    <p className="text-gray-400">{m.label}</p>
+                    <p className="font-mono text-gray-700 font-medium">{m.value}</p>
                   </div>
                 ))}
               </div>

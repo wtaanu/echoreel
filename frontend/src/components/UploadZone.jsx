@@ -77,28 +77,28 @@ export default function UploadZone({
           {Array.isArray(files) ? (
             <div className="space-y-1 max-h-24 overflow-y-auto w-full">
               {files.map((f, i) => (
-                <p key={i} className="text-sm text-white/70 truncate">{f.name}</p>
+                <p key={i} className="text-sm text-gray-600 truncate">{f.name}</p>
               ))}
               <p className={`text-xs font-medium ${config.color}`}>{files.length} file{files.length > 1 ? 's' : ''} selected</p>
             </div>
           ) : (
-            <p className="text-sm text-white/70 truncate max-w-full">{files.name}</p>
+            <p className="text-sm text-gray-600 truncate max-w-full">{files.name}</p>
           )}
-          <p className="text-xs text-white/40 mt-1">Click or drop to replace</p>
+          <p className="text-xs text-gray-400 mt-1">Click or drop to replace</p>
         </div>
       ) : (
         <div className="flex flex-col items-center gap-3 text-center">
-          <div className={`p-3 rounded-2xl bg-white/5 ${config.color}`}>
+          <div className={`p-3 rounded-2xl bg-gray-100 ${config.color}`}>
             <Icon className="w-8 h-8" />
           </div>
           <div>
             <p className={`font-semibold ${config.color} ${compact ? 'text-sm' : 'text-base'}`}>
               {config.label}
             </p>
-            <p className="text-xs text-white/40 mt-1">{config.sub}</p>
+            <p className="text-xs text-gray-400 mt-1">{config.sub}</p>
             {!compact && (
-              <p className="text-xs text-white/30 mt-2">
-                or <span className="text-white/60 underline">browse files</span>
+              <p className="text-xs text-gray-400 mt-2">
+                or <span className="text-gray-500 underline">browse files</span>
               </p>
             )}
           </div>

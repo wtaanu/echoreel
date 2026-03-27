@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Video, Wand2, Play, Clock, CheckCircle, XCircle, Loader2, Mic2, Upload, Image } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Video, Wand2, Play, Clock, CheckCircle, XCircle, Loader2, Mic2, Upload, Image, Download, RefreshCw, ExternalLink } from 'lucide-react'
 import UploadZone from './UploadZone'
 import {
   generateAvatarVideo,
@@ -16,10 +16,10 @@ const ASPECT_RATIOS = [
   { value: '1:1', label: 'Square 1:1', icon: '■' },
 ]
 const MODES = [
-  { id: 'avatar',   label: 'Avatar Script',    icon: Mic2,   desc: 'Type text → avatar speaks in your cloned voice' },
-  { id: 'context',  label: 'AI from Topic',    icon: Wand2,  desc: 'Describe a topic → auto-script + video' },
-  { id: 'onvideo',  label: 'Voiceover on Video', icon: Upload, desc: 'Upload video + type text → voice laid on it' },
-  { id: 'photo',    label: 'Talking Photo',    icon: Image,  desc: 'Upload photo + type text → talking head' },
+  { id: 'avatar',   label: 'Avatar Script',      icon: Mic2,   desc: 'Type text → avatar speaks in your cloned voice' },
+  { id: 'context',  label: 'AI from Topic',       icon: Wand2,  desc: 'Describe a topic → auto-script + video' },
+  { id: 'onvideo',  label: 'Voiceover on Video',  icon: Upload, desc: 'Upload video + type text → voice laid on it' },
+  { id: 'photo',    label: 'Talking Photo',        icon: Image,  desc: 'Upload photo + type text → talking head' },
 ]
 const TONES = ['professional', 'casual', 'excited', 'calm']
 const CAPTION_STYLES = ['dynamic_word', 'bold_animated', 'subtitle_style']
@@ -31,10 +31,10 @@ const PLATFORMS = [
 
 function StatusBadge({ status }) {
   const map = {
-    pending:    { color: 'text-yellow-400 bg-yellow-400/10', icon: Clock },
-    processing: { color: 'text-brand-400 bg-brand-400/10',  icon: Loader2 },
-    completed:  { color: 'text-green-400 bg-green-400/10',  icon: CheckCircle },
-    failed:     { color: 'text-red-400 bg-red-400/10',      icon: XCircle },
+    pending:    { color: 'text-yellow-600 bg-yellow-50 border border-yellow-200', icon: Clock },
+    processing: { color: 'text-blue-600 bg-blue-50 border border-blue-200',       icon: Loader2 },
+    completed:  { color: 'text-green-600 bg-green-50 border border-green-200',    icon: CheckCircle },
+    failed:     { color: 'text-red-600 bg-red-50 border border-red-200',           icon: XCircle },
   }
   const s = map[status] || map.pending
   const Icon = s.icon
@@ -46,7 +46,7 @@ function StatusBadge({ status }) {
   )
 }
 
-export default function VideoGeneratorPanel({ voiceAnalysis, defaultVoiceId = '', defaultAvatarId = '' }) {
+export default function VideoGeneratorPanel({ voiceAnalysis, defaultVoiceId = '', defaultAvatarId = '', externalJobs = [], onAddJob }) {
   const [mode, setMode] = useState('avatar')
   const [form, setForm] = useState({
     script_text: '',
@@ -63,13 +63,52 @@ export default function VideoGeneratorPanel({ voiceAnalysis, defaultVoiceId = ''
   const [videoFile, setVideoFile] = useState(null)
   const [photoFile, setPhotoFile] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [jobs, setJobs] = useState([])
+  const [localJobs, setLocalJobs] = useState([])
+
+  // Merge local + external (from CommandBar) jobs
+  const allJobs = [
+    ...externalJobs.filter(ej => !localJobs.find(lj => lj.id === ej.id)),
+    ...localJobs,
+  ].sort((a, b) => new Date(b.created) - new Date(a.created))
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
 
   const addJob = (id, extra = {}) => {
-    setJobs((j) => [{ id, status: 'processing', created: new Date(), ...extra }, ...j])
+    const job = { id, status: 'processing', created: new Date(), ...extra }
+    setLocalJobs((j) => [job, ...j])
+    onAddJob?.(job)
   }
+
+  // Auto-poll all processing jobs every 5 seconds
+  useEffect(() => {
+    const processing = allJobs.filter(j => j.status === 'processing' || j.status === 'pending')
+    if (processing.length === 0) return
+
+    const interval = setInterval(async () => {
+      for (const job of processing) {
+        try {
+          const res = await getVideoStatus(job.id)
+          const newStatus = res.status || 'processing'
+          const videoUrl = res.video_url || null
+
+          setLocalJobs(prev => prev.map(j =>
+            j.id === job.id ? { ...j, status: newStatus, video_url: videoUrl } : j
+          ))
+
+          if (newStatus === 'completed' && !job.notified) {
+            toast.success(`Video ready! ${job.script?.slice(0, 40)}…`)
+            // mark notified to avoid repeat toasts
+            setLocalJobs(prev => prev.map(j => j.id === job.id ? { ...j, notified: true } : j))
+          }
+          if (newStatus === 'failed') {
+            toast.error(`Video failed: ${job.id.slice(0, 12)}…`)
+          }
+        } catch (_) {}
+      }
+    }, 5000)
+
+    return () => clearInterval(interval)
+  }, [allJobs])
 
   const handleGenerate = async () => {
     if (!form.voice_id.trim()) return toast.error('Enter your cloned Voice ID')
@@ -135,16 +174,12 @@ export default function VideoGeneratorPanel({ voiceAnalysis, defaultVoiceId = ''
     }
   }
 
-  const pollJob = async (jobId) => {
+  const pollOne = async (jobId) => {
     try {
       const res = await getVideoStatus(jobId)
-      setJobs((j) =>
-        j.map((job) =>
-          job.id === jobId
-            ? { ...job, status: res.status || 'processing', video_url: res.video_url }
-            : job
-        )
-      )
+      setLocalJobs(prev => prev.map(j =>
+        j.id === jobId ? { ...j, status: res.status || 'processing', video_url: res.video_url } : j
+      ))
       if (res.status === 'completed') toast.success('Video is ready!')
       if (res.status === 'failed') toast.error('Generation failed')
     } catch (e) {
@@ -156,21 +191,21 @@ export default function VideoGeneratorPanel({ voiceAnalysis, defaultVoiceId = ''
     <div className="card space-y-5">
       <div className="flex items-center gap-3">
         <div className="p-2.5 bg-accent-500/10 rounded-xl">
-          <Video className="w-5 h-5 text-accent-400" />
+          <Video className="w-5 h-5 text-accent-500" />
         </div>
         <div>
           <h2 className="section-title mb-0">Video Generator</h2>
-          <p className="text-xs text-white/40">Type text → cloned voice voiceover → video. No audio upload needed.</p>
+          <p className="text-xs text-gray-500">Type text → cloned voice voiceover → video. No audio upload needed.</p>
         </div>
       </div>
 
       {/* Voice ID banner */}
-      <div className="glass-light rounded-xl p-3 border border-green-500/20">
+      <div className="bg-green-50 border border-green-200 rounded-xl p-3">
         <div className="flex items-center gap-2 mb-1">
-          <Mic2 className="w-4 h-4 text-green-400" />
-          <span className="text-xs font-semibold text-green-400">Cloned Voice — Text Only Input</span>
+          <Mic2 className="w-4 h-4 text-green-600" />
+          <span className="text-xs font-semibold text-green-700">Cloned Voice — Text Only Input</span>
         </div>
-        <p className="text-xs text-white/40">
+        <p className="text-xs text-gray-500">
           Enter your text below. HeyGen renders it in your cloned voice automatically — no audio file upload required.
         </p>
       </div>
@@ -196,11 +231,13 @@ export default function VideoGeneratorPanel({ voiceAnalysis, defaultVoiceId = ''
             return (
               <button key={m.id} onClick={() => setMode(m.id)}
                 className={`flex items-start gap-2 p-3 rounded-xl border text-left transition-all duration-200
-                  ${mode === m.id ? 'bg-accent-500/15 border-accent-500/50 text-white' : 'bg-surface-700 border-white/8 text-white/50 hover:border-white/20'}`}>
-                <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${mode === m.id ? 'text-accent-400' : ''}`} />
+                  ${mode === m.id
+                    ? 'bg-accent-500/10 border-accent-500/50 text-gray-900'
+                    : 'bg-gray-50 border-gray-200 text-gray-500 hover:border-gray-300 hover:bg-gray-100'}`}>
+                <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${mode === m.id ? 'text-accent-500' : 'text-gray-400'}`} />
                 <div>
                   <p className="text-xs font-semibold">{m.label}</p>
-                  <p className="text-[10px] text-white/40 mt-0.5 leading-tight">{m.desc}</p>
+                  <p className="text-[10px] text-gray-400 mt-0.5 leading-tight">{m.desc}</p>
                 </div>
               </button>
             )
@@ -208,13 +245,13 @@ export default function VideoGeneratorPanel({ voiceAnalysis, defaultVoiceId = ''
         </div>
       </div>
 
-      {/* Mode-specific inputs */}
+      {/* Script textarea */}
       {(mode === 'avatar' || mode === 'onvideo' || mode === 'photo') && (
         <div>
           <label className="label">
             {mode === 'avatar' ? 'Voiceover Script' : 'Voiceover Text'}
             {' '}
-            <span className="text-brand-400 font-normal">(spoken in your cloned voice)</span>
+            <span className="text-brand-500 font-normal">(spoken in your cloned voice)</span>
           </label>
           <textarea
             className="input-field text-sm h-28 resize-none"
@@ -226,7 +263,7 @@ export default function VideoGeneratorPanel({ voiceAnalysis, defaultVoiceId = ''
             value={form.script_text}
             onChange={(e) => set('script_text', e.target.value)}
           />
-          <p className="text-xs text-white/30 mt-1">
+          <p className="text-xs text-gray-400 mt-1">
             {form.script_text.split(' ').filter(Boolean).length} words · ~{Math.ceil(form.script_text.split(' ').filter(Boolean).length / 130)}min
           </p>
         </div>
@@ -281,7 +318,9 @@ export default function VideoGeneratorPanel({ voiceAnalysis, defaultVoiceId = ''
           {ASPECT_RATIOS.map((ar) => (
             <button key={ar.value} onClick={() => set('aspect_ratio', ar.value)}
               className={`flex-1 py-2 px-3 rounded-xl text-xs font-medium border transition-all duration-200
-                ${form.aspect_ratio === ar.value ? 'bg-brand-500/20 border-brand-500/60 text-brand-300' : 'bg-surface-700 border-white/10 text-white/50 hover:border-white/20'}`}>
+                ${form.aspect_ratio === ar.value
+                  ? 'bg-brand-500/10 border-brand-500/50 text-brand-600'
+                  : 'bg-gray-50 border-gray-200 text-gray-500 hover:border-gray-300'}`}>
               <span className="block text-base mb-0.5">{ar.icon}</span>{ar.label}
             </button>
           ))}
@@ -301,20 +340,20 @@ export default function VideoGeneratorPanel({ voiceAnalysis, defaultVoiceId = ''
           <div className="flex items-center gap-3">
             <input type="range" min={0.5} max={2.0} step={0.1} className="flex-1 accent-brand-500"
               value={form.speed} onChange={(e) => set('speed', parseFloat(e.target.value))} />
-            <span className="text-sm font-mono text-white/70 w-8">{form.speed}×</span>
+            <span className="text-sm font-mono text-gray-600 w-8">{form.speed}×</span>
           </div>
         </div>
       </div>
 
-      {/* Auto-apply from voice analysis */}
+      {/* Voice analysis auto-apply */}
       {voiceAnalysis && (
-        <div className="glass-light rounded-xl p-3 flex items-center justify-between">
+        <div className="bg-brand-50 border border-brand-200 rounded-xl p-3 flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-white/70">Voice profile detected</p>
-            <p className="text-xs text-white/40">
-              Tone: <span className="text-accent-300">{voiceAnalysis.recommended_avatar_tone}</span>
+            <p className="text-xs font-medium text-gray-700">Voice profile detected</p>
+            <p className="text-xs text-gray-500">
+              Tone: <span className="text-accent-600">{voiceAnalysis.recommended_avatar_tone}</span>
               {' · '}
-              Captions: <span className="text-brand-300">{voiceAnalysis.recommended_caption_style?.replace(/_/g, ' ')}</span>
+              Captions: <span className="text-brand-600">{voiceAnalysis.recommended_caption_style?.replace(/_/g, ' ')}</span>
             </p>
           </div>
           <button className="btn-secondary text-xs py-1.5" onClick={() => {
@@ -330,33 +369,61 @@ export default function VideoGeneratorPanel({ voiceAnalysis, defaultVoiceId = ''
         {loading ? <><Loader2 className="w-4 h-4 animate-spin" />Generating…</> : <><Wand2 className="w-4 h-4" />Generate Video</>}
       </button>
 
-      {/* Job queue */}
-      {jobs.length > 0 && (
-        <div className="border-t border-white/10 pt-4 space-y-3">
-          <p className="text-xs font-semibold text-white/50 uppercase tracking-wider">Generation Queue</p>
-          {jobs.map((job) => (
-            <div key={job.id} className="glass-light rounded-xl p-3 space-y-2">
+      {/* ── JOB QUEUE WITH PREVIEW + DOWNLOAD ── */}
+      {allJobs.length > 0 && (
+        <div className="border-t border-gray-100 pt-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Generated Videos</p>
+            <span className="text-xs text-gray-400">{allJobs.filter(j => j.status === 'completed').length} ready · {allJobs.filter(j => j.status === 'processing' || j.status === 'pending').length} processing</span>
+          </div>
+
+          {allJobs.map((job) => (
+            <div key={job.id} className="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2">
+              {/* Header row */}
               <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-xs font-mono text-white/60 truncate">{job.id}</p>
-                  {job.platform && <p className="text-xs text-white/40">Platform: {job.platform}</p>}
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-mono text-gray-400 truncate">{job.id}</p>
+                  {job.platform && (
+                    <span className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-brand-100 text-brand-600 mt-0.5">{job.platform}</span>
+                  )}
                 </div>
                 <StatusBadge status={job.status} />
               </div>
-              {job.script && <p className="text-xs text-white/50 italic line-clamp-2">"{job.script}"</p>}
+
+              {/* Script preview */}
+              {job.script && (
+                <p className="text-xs text-gray-500 italic line-clamp-2 bg-white border border-gray-100 rounded-lg px-2 py-1.5">
+                  "{job.script}"
+                </p>
+              )}
+
+              {/* Video ready → show player + download */}
               {job.video_url ? (
                 <div className="space-y-2">
-                  <video src={job.video_url} controls className="w-full rounded-lg aspect-video bg-black" />
-                  <a href={job.video_url} target="_blank" rel="noreferrer"
-                    className="btn-secondary text-xs py-1.5 w-full flex items-center justify-center gap-1.5">
-                    <Play className="w-3.5 h-3.5" /> Open Video
-                  </a>
+                  <video src={job.video_url} controls className="w-full rounded-xl aspect-video bg-black shadow-sm" />
+                  <div className="flex gap-2">
+                    <a href={job.video_url} download
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-green-600 text-white text-xs font-semibold hover:bg-green-700 transition-colors">
+                      <Download className="w-3.5 h-3.5" /> Download
+                    </a>
+                    <a href={job.video_url} target="_blank" rel="noreferrer"
+                      className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-gray-100 text-gray-700 text-xs font-semibold hover:bg-gray-200 transition-colors">
+                      <ExternalLink className="w-3.5 h-3.5" /> Open
+                    </a>
+                  </div>
                 </div>
-              ) : job.status !== 'completed' ? (
-                <button onClick={() => pollJob(job.id)}
-                  className="btn-secondary text-xs py-1.5 w-full flex items-center justify-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5" /> Check Status
-                </button>
+              ) : job.status === 'processing' || job.status === 'pending' ? (
+                <div className="flex items-center justify-between">
+                  <p className="text-xs text-gray-400 flex items-center gap-1.5">
+                    <Loader2 className="w-3 h-3 animate-spin" /> Auto-checking every 5s…
+                  </p>
+                  <button onClick={() => pollOne(job.id)}
+                    className="flex items-center gap-1 text-xs text-brand-500 hover:text-brand-600 font-medium">
+                    <RefreshCw className="w-3 h-3" /> Check now
+                  </button>
+                </div>
+              ) : job.status === 'failed' ? (
+                <p className="text-xs text-red-500">Generation failed — try again</p>
               ) : null}
             </div>
           ))}

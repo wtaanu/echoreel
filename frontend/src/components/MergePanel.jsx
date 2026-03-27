@@ -63,14 +63,14 @@ export default function MergePanel({ defaultVoiceId = '' }) {
         </div>
         <div>
           <h2 className="section-title mb-0">Voiceover on Video</h2>
-          <p className="text-xs text-white/40">Upload video + type text → cloned voice laid on your video</p>
+          <p className="text-xs text-gray-400">Upload video + type text → cloned voice laid on your video</p>
         </div>
       </div>
 
       {/* Banner */}
       <div className="glass-light rounded-xl p-3 border border-green-500/20 flex items-start gap-2">
         <Mic2 className="w-4 h-4 text-green-400 mt-0.5 shrink-0" />
-        <p className="text-xs text-white/60">
+        <p className="text-xs text-gray-500">
           No audio file needed. Type your voiceover text — HeyGen renders it in your cloned voice and merges it with your uploaded video automatically.
         </p>
       </div>
@@ -99,7 +99,7 @@ export default function MergePanel({ defaultVoiceId = '' }) {
           value={voiceoverText}
           onChange={(e) => setVoiceoverText(e.target.value)}
         />
-        <p className="text-xs text-white/30 mt-1">
+        <p className="text-xs text-gray-400 mt-1">
           {voiceoverText.split(' ').filter(Boolean).length} words · ~{Math.ceil(voiceoverText.split(' ').filter(Boolean).length / 130)}min
         </p>
       </div>
@@ -112,7 +112,7 @@ export default function MergePanel({ defaultVoiceId = '' }) {
             {ASPECT_RATIOS.map((ar) => (
               <button key={ar} onClick={() => setAspectRatio(ar)}
                 className={`flex-1 py-2 text-xs rounded-lg font-medium border transition-all
-                  ${aspectRatio === ar ? 'bg-brand-500/20 border-brand-500/60 text-brand-300' : 'bg-surface-700 border-white/10 text-white/50'}`}>
+                  ${aspectRatio === ar ? 'bg-brand-500/20 border-brand-500/60 text-brand-600' : 'bg-gray-100 border-gray-200 text-gray-500'}`}>
                 {ar}
               </button>
             ))}
@@ -131,7 +131,7 @@ export default function MergePanel({ defaultVoiceId = '' }) {
         <div className="flex items-center gap-3">
           <input type="range" min={0.5} max={2.0} step={0.1} className="flex-1 accent-brand-500"
             value={speed} onChange={(e) => setSpeed(parseFloat(e.target.value))} />
-          <span className="font-mono text-sm text-white/70 w-8">{speed}×</span>
+          <span className="font-mono text-sm text-gray-600 w-8">{speed}×</span>
         </div>
       </div>
 
@@ -141,9 +141,9 @@ export default function MergePanel({ defaultVoiceId = '' }) {
       </button>
 
       {jobId && (
-        <div className="border-t border-white/10 pt-4 space-y-3">
+        <div className="border-t border-gray-200 pt-4 space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-mono text-white/50 truncate">{jobId}</p>
+            <p className="text-xs font-mono text-gray-500 truncate">{jobId}</p>
             <span className={`badge ${typeof status === 'object' ? 'bg-green-500/10 text-green-400' : 'bg-yellow-500/10 text-yellow-400'}`}>
               {typeof status === 'object' ? 'completed' : status}
             </span>

@@ -44,6 +44,8 @@ export default function App() {
   // Global IDs — pre-filled with your HeyGen avatar
   const [avatarId, setAvatarId] = useState('87c9b91436aa4886acd9516f9c05c5d2')
   const [voiceId,  setVoiceId]  = useState('bffaf9ce012d46eab035cfedc0a3a28c')
+  const [globalJobs, setGlobalJobs] = useState([])
+  const addGlobalJob = (job) => setGlobalJobs((prev) => [job, ...prev.filter(j => j.id !== job.id)])
 
   useEffect(() => {
     const check = async () => {
@@ -216,9 +218,9 @@ export default function App() {
 
             {activeTab === 'generate' && (
               <>
-                <VideoGeneratorPanel voiceAnalysis={voiceAnalysis} defaultVoiceId={voiceId} defaultAvatarId={avatarId} />
+                <VideoGeneratorPanel voiceAnalysis={voiceAnalysis} defaultVoiceId={voiceId} defaultAvatarId={avatarId} externalJobs={globalJobs} onAddJob={addGlobalJob} />
                 <div className="space-y-4">
-                  <CommandBar avatarId={avatarId} voiceId={voiceId} onTabSwitch={setActiveTab} />
+                  <CommandBar avatarId={avatarId} voiceId={voiceId} onTabSwitch={setActiveTab} onAddJob={addGlobalJob} />
                   <div className="card">
                     <h3 className="text-sm font-semibold text-gray-700 mb-3">How it works</h3>
                     <ul className="space-y-2 text-xs text-gray-500">
@@ -250,7 +252,7 @@ export default function App() {
 
             {activeTab === 'command' && (
               <div className="lg:max-w-3xl w-full mx-auto space-y-4">
-                <CommandBar avatarId={avatarId} voiceId={voiceId} onTabSwitch={setActiveTab} />
+                <CommandBar avatarId={avatarId} voiceId={voiceId} onTabSwitch={setActiveTab} onAddJob={addGlobalJob} />
                 <div className="card">
                   <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
                     <Terminal className="w-4 h-4 text-cyan-600" /> Commands

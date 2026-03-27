@@ -55,14 +55,14 @@ export default function SlideshowPanel({ defaultVoiceId = '', defaultAvatarId = 
         </div>
         <div>
           <h2 className="section-title mb-0">Image Slideshow + Voiceover</h2>
-          <p className="text-xs text-white/40">Upload images + type text → video with your cloned voice</p>
+          <p className="text-xs text-gray-400">Upload images + type text → video with your cloned voice</p>
         </div>
       </div>
 
       {/* Cloned voice banner */}
       <div className="glass-light rounded-xl p-3 border border-green-500/20 flex items-center gap-2">
         <Mic2 className="w-4 h-4 text-green-400 shrink-0" />
-        <p className="text-xs text-white/60">
+        <p className="text-xs text-gray-500">
           No audio upload needed — type your voiceover text below and it will be rendered in your cloned voice.
         </p>
       </div>
@@ -92,7 +92,7 @@ export default function SlideshowPanel({ defaultVoiceId = '', defaultAvatarId = 
           value={voiceoverText}
           onChange={(e) => setVoiceoverText(e.target.value)}
         />
-        <p className="text-xs text-white/30 mt-1">
+        <p className="text-xs text-gray-400 mt-1">
           {voiceoverText.split(' ').filter(Boolean).length} words · ~{Math.ceil(voiceoverText.split(' ').filter(Boolean).length / 130)}min
         </p>
       </div>
@@ -108,7 +108,7 @@ export default function SlideshowPanel({ defaultVoiceId = '', defaultAvatarId = 
           {images.map((img, i) => (
             <div key={i} className="relative group">
               <img src={URL.createObjectURL(img)} alt={img.name}
-                className="h-16 w-24 object-cover rounded-lg border border-white/10" />
+                className="h-16 w-24 object-cover rounded-lg border border-gray-200" />
               <button onClick={() => removeImage(i)}
                 className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <X className="w-3 h-3 text-white" />
@@ -138,7 +138,7 @@ export default function SlideshowPanel({ defaultVoiceId = '', defaultAvatarId = 
           <div className="flex items-center gap-3">
             <input type="range" min={0.5} max={2.0} step={0.1} className="flex-1 accent-brand-500"
               value={opts.speed} onChange={(e) => opt('speed', parseFloat(e.target.value))} />
-            <span className="text-sm font-mono text-white/70 w-8">{opts.speed}×</span>
+            <span className="text-sm font-mono text-gray-600 w-8">{opts.speed}×</span>
           </div>
         </div>
         <div>
@@ -158,7 +158,7 @@ export default function SlideshowPanel({ defaultVoiceId = '', defaultAvatarId = 
           {ASPECT_RATIOS.map((ar) => (
             <button key={ar.value} onClick={() => opt('aspectRatio', ar.value)}
               className={`py-2 px-3 rounded-xl text-xs font-medium border transition-all duration-200
-                ${opts.aspectRatio === ar.value ? 'bg-yellow-500/20 border-yellow-500/60 text-yellow-300' : 'bg-surface-700 border-white/10 text-white/50 hover:border-white/20'}`}>
+                ${opts.aspectRatio === ar.value ? 'bg-yellow-500/20 border-yellow-500/60 text-yellow-700' : 'bg-gray-100 border-gray-200 text-gray-500 hover:border-gray-300'}`}>
               {ar.label}
             </button>
           ))}
@@ -171,7 +171,7 @@ export default function SlideshowPanel({ defaultVoiceId = '', defaultAvatarId = 
       </button>
 
       {resultUrl && (
-        <div className="space-y-3 border-t border-white/10 pt-4">
+        <div className="space-y-3 border-t border-gray-200 pt-4">
           <p className="text-sm font-semibold text-yellow-400">Slideshow with cloned-voice voiceover ready</p>
           <video src={resultUrl} controls className="w-full rounded-xl bg-black aspect-video" />
           <a href={resultUrl} download="slideshow_voiceover.mp4"
