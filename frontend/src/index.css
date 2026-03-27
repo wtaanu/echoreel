@@ -8,66 +8,65 @@
   }
 
   body {
-    @apply bg-surface-900 text-white font-sans;
-    background: linear-gradient(135deg, #0a0b14 0%, #111224 60%, #1a0a2e 100%);
+    @apply bg-surface-800 text-gray-900 font-sans;
+    background: linear-gradient(135deg, #f8f9fc 0%, #f0f4ff 55%, #f5f0ff 100%);
     min-height: 100vh;
   }
 
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    @apply bg-surface-800;
-  }
-  ::-webkit-scrollbar-thumb {
-    @apply bg-brand-600 rounded-full;
-  }
+  ::-webkit-scrollbar       { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #f1f3f9; }
+  ::-webkit-scrollbar-thumb { background: #b4caff; border-radius: 9999px; }
 }
 
 @layer components {
+
+  /* ── Cards ───────────────────────────────────────────────────── */
   .glass {
-    background: rgba(17, 18, 36, 0.7);
+    background: rgba(255, 255, 255, 0.85);
     backdrop-filter: blur(16px);
-    border: 1px solid rgba(76, 120, 255, 0.15);
+    border: 1px solid rgba(76, 120, 255, 0.12);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 16px rgba(76,120,255,0.06);
   }
 
   .glass-light {
-    background: rgba(26, 27, 46, 0.6);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(139, 92, 246, 0.12);
-  }
-
-  .btn-primary {
-    @apply px-6 py-3 bg-brand-500 hover:bg-brand-400 text-white font-semibold rounded-xl
-           transition-all duration-200 shadow-lg hover:shadow-brand-500/30
-           disabled:opacity-50 disabled:cursor-not-allowed active:scale-95;
-  }
-
-  .btn-secondary {
-    @apply px-5 py-2.5 bg-surface-600 hover:bg-surface-500 text-white font-medium rounded-xl
-           border border-white/10 transition-all duration-200
-           disabled:opacity-50 disabled:cursor-not-allowed active:scale-95;
-  }
-
-  .btn-accent {
-    @apply px-6 py-3 bg-accent-500 hover:bg-accent-400 text-white font-semibold rounded-xl
-           transition-all duration-200 shadow-lg hover:shadow-accent-500/30
-           disabled:opacity-50 disabled:cursor-not-allowed active:scale-95;
-  }
-
-  .input-field {
-    @apply w-full px-4 py-3 bg-surface-700 border border-white/10 rounded-xl text-white
-           placeholder-white/30 focus:outline-none focus:border-brand-500/60 focus:ring-1
-           focus:ring-brand-500/40 transition-all duration-200;
+    background: rgba(240, 244, 255, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(139, 92, 246, 0.10);
   }
 
   .card {
     @apply glass rounded-2xl p-6;
   }
 
+  /* ── Buttons ─────────────────────────────────────────────────── */
+  .btn-primary {
+    @apply px-6 py-3 bg-brand-500 hover:bg-brand-400 text-white font-semibold rounded-xl
+           transition-all duration-200 shadow-md hover:shadow-brand-500/30
+           disabled:opacity-40 disabled:cursor-not-allowed active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply px-5 py-2.5 bg-white hover:bg-surface-700 text-gray-700 font-medium rounded-xl
+           border border-gray-200 hover:border-brand-300 transition-all duration-200
+           disabled:opacity-40 disabled:cursor-not-allowed active:scale-95;
+  }
+
+  .btn-accent {
+    @apply px-6 py-3 bg-accent-500 hover:bg-accent-600 text-white font-semibold rounded-xl
+           transition-all duration-200 shadow-md hover:shadow-accent-500/30
+           disabled:opacity-40 disabled:cursor-not-allowed active:scale-95;
+  }
+
+  /* ── Inputs ──────────────────────────────────────────────────── */
+  .input-field {
+    @apply w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-gray-900
+           placeholder-gray-400 focus:outline-none focus:border-brand-400 focus:ring-2
+           focus:ring-brand-400/20 transition-all duration-200 shadow-sm;
+  }
+
+  /* ── Typography helpers ──────────────────────────────────────── */
   .label {
-    @apply block text-sm font-medium text-white/70 mb-2;
+    @apply block text-sm font-medium text-gray-600 mb-2;
   }
 
   .badge {
@@ -75,15 +74,15 @@
   }
 
   .section-title {
-    @apply text-xl font-bold text-white mb-1;
+    @apply text-xl font-bold text-gray-900 mb-1;
   }
 
   .section-sub {
-    @apply text-sm text-white/50 mb-4;
+    @apply text-sm text-gray-500 mb-4;
   }
 }
 
-/* Voice wave animation */
+/* ── Voice wave animation ───────────────────────────────────────── */
 .voice-wave span {
   display: inline-block;
   width: 4px;
@@ -92,29 +91,29 @@
   animation: wave 1.2s ease-in-out infinite;
 }
 
-.voice-wave span:nth-child(1) { animation-delay: 0s; height: 16px; }
-.voice-wave span:nth-child(2) { animation-delay: 0.1s; height: 24px; }
-.voice-wave span:nth-child(3) { animation-delay: 0.2s; height: 32px; }
-.voice-wave span:nth-child(4) { animation-delay: 0.3s; height: 28px; }
-.voice-wave span:nth-child(5) { animation-delay: 0.4s; height: 20px; }
-.voice-wave span:nth-child(6) { animation-delay: 0.5s; height: 36px; }
-.voice-wave span:nth-child(7) { animation-delay: 0.6s; height: 24px; }
-.voice-wave span:nth-child(8) { animation-delay: 0.7s; height: 18px; }
+.voice-wave span:nth-child(1) { animation-delay: 0s;    height: 16px; }
+.voice-wave span:nth-child(2) { animation-delay: 0.1s;  height: 24px; }
+.voice-wave span:nth-child(3) { animation-delay: 0.2s;  height: 32px; }
+.voice-wave span:nth-child(4) { animation-delay: 0.3s;  height: 28px; }
+.voice-wave span:nth-child(5) { animation-delay: 0.4s;  height: 20px; }
+.voice-wave span:nth-child(6) { animation-delay: 0.5s;  height: 36px; }
+.voice-wave span:nth-child(7) { animation-delay: 0.6s;  height: 24px; }
+.voice-wave span:nth-child(8) { animation-delay: 0.7s;  height: 18px; }
 
 @keyframes wave {
-  0%, 100% { transform: scaleY(0.5); opacity: 0.6; }
-  50% { transform: scaleY(1.4); opacity: 1; }
+  0%, 100% { transform: scaleY(0.5); opacity: 0.5; }
+  50%       { transform: scaleY(1.4); opacity: 1; }
 }
 
-/* Gradient text */
+/* ── Gradient text ──────────────────────────────────────────────── */
 .gradient-text {
-  background: linear-gradient(135deg, #4c78ff, #8b5cf6, #a78bfa);
+  background: linear-gradient(135deg, #2952ff, #8b5cf6, #a78bfa);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Pulse ring */
+/* ── Pulse ring ──────────────────────────────────────────────────── */
 .pulse-ring::after {
   content: '';
   position: absolute;
@@ -125,24 +124,24 @@
   opacity: 0;
 }
 @keyframes pulse-ring {
-  0% { transform: scale(0.95); opacity: 0.7; }
+  0%   { transform: scale(0.95); opacity: 0.6; }
   100% { transform: scale(1.15); opacity: 0; }
 }
 
-/* Progress bar shimmer */
+/* ── Progress shimmer ────────────────────────────────────────────── */
 .shimmer {
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  background: linear-gradient(90deg, transparent, rgba(76,120,255,0.08), transparent);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
 }
 
-/* Drop zone active */
+/* ── Drop zone ───────────────────────────────────────────────────── */
 .dropzone-active {
   border-color: #4c78ff !important;
-  background: rgba(76, 120, 255, 0.08) !important;
-  box-shadow: 0 0 0 3px rgba(76, 120, 255, 0.15);
+  background: rgba(76, 120, 255, 0.05) !important;
+  box-shadow: 0 0 0 3px rgba(76, 120, 255, 0.12);
 }

@@ -45,8 +45,16 @@ async def analyze_voice_endpoint(
     try:
         result = analyze_voice(save_path)
         return JSONResponse(content={"success": True, "analysis": result, "file_id": file_id})
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=500, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
+        import traceback
+        raise HTTPException(
+            status_code=500,
+            detail=f"Analysis failed: {str(e)}\n\nTraceback:\n{traceback.format_exc()}"
+        )
 
 
 @router.post("/clone")
